@@ -28,16 +28,11 @@ fun WordListScreen(
     val activeWords by viewModel.getActiveWords(languageId).collectAsState()
     val learnedWords by viewModel.getLearnedWords(languageId).collectAsState()
 
-    var originalText by remember { mutableStateOf("") }
-    var translation by remember { mutableStateOf("") }
-    var shortExample by remember { mutableStateOf("") }
-    var fullExample by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var ipaTranscription by remember { mutableStateOf("") }
-    var nativeTranscription by remember { mutableStateOf("") }
+
 
     var showLearned by remember { mutableStateOf(false) }
     var selectedWord by remember { mutableStateOf<WordEntity?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
 
@@ -52,95 +47,18 @@ fun WordListScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TextField(
-            value = originalText,
-            onValueChange = { originalText = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Слово") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = translation,
-            onValueChange = { translation = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Перевод") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = shortExample,
-            onValueChange = { shortExample = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Короткий пример: 2–4 слова") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = ipaTranscription,
-            onValueChange = { ipaTranscription = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("IPA транскрипция") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = nativeTranscription,
-            onValueChange = { nativeTranscription = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Транскрипция на родном языке") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = fullExample,
-            onValueChange = { fullExample = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Полный пример / предложение") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextField(
-            value = description,
-            onValueChange = { description = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Описание слова") }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
+            ///
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(onClick = {
-            if (originalText.isNotBlank() && translation.isNotBlank()) {
-                viewModel.addWord(
-                    languageId = languageId,
-                    originalText = originalText.trim(),
-                    translation = translation.trim(),
-                    shortExample = shortExample.trim(),
-                    fullExample = fullExample.trim(),
-                    description = description.trim(),
-                    ipaTranscription = ipaTranscription.trim(),
-                    nativeTranscription = nativeTranscription.trim()
-                )
-
-                originalText = ""
-                translation = ""
-                shortExample = ""
-                fullExample = ""
-                description = ""
-                ipaTranscription = ""
-                nativeTranscription = ""
-            }
+            showAddDialog = true
         }) {
-            Text("Добавить слово")
+            Text("+ Добавить вручную")
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        ////
+
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -162,55 +80,57 @@ fun WordListScreen(
             val words = if (showLearned) learnedWords else activeWords
 
             items(words) { word ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp)
-                        .clickable {
-                            selectedWord = word
+                WordCard(
+                    word = word,
+                    isLearnedList = showLearned,
+                    onClick = {
+                        selectedWord = word
+                    },
+                    onLearnedClick = {
+                        if (showLearned) {
+                            viewModel.returnToLearning(word.id)
+                        } else {
+                            viewModel.markAsLearned(word.id)
                         }
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = word.originalText,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-
-                        Text(text = word.translation)
-
-                        if (word.shortExample.isNotBlank()) {
-                            Text(text = word.shortExample)
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Row {
-                            if (showLearned) {
-                                Button(onClick = {
-                                    viewModel.returnToLearning(word.id)
-                                }) {
-                                    Text("Вернуть")
-                                }
-                            } else {
-                                Button(onClick = {
-                                    viewModel.markAsLearned(word.id)
-                                }) {
-                                    Text("Выучил")
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Button(onClick = {
-                                viewModel.deleteWord(word.id)
-                            }) {
-                                Text("Удалить")
-                            }
-                        }
+                    },
+                    onDeleteClick = {
+                        viewModel.deleteWord(word.id)
                     }
-                }
+                )
             }
         }
+    }
+
+    if (showAddDialog) {
+        AddWordDialog(
+
+            onDismiss = {
+                showAddDialog = false
+            },
+
+            onSave = {
+                    originalText,
+                    translation,
+                    shortExample,
+                    fullExample,
+                    description,
+                    ipaTranscription,
+                    nativeTranscription ->
+
+                viewModel.addWord(
+                    languageId = languageId,
+                    originalText = originalText,
+                    translation = translation,
+                    shortExample = shortExample,
+                    fullExample = fullExample,
+                    description = description,
+                    ipaTranscription = ipaTranscription,
+                    nativeTranscription = nativeTranscription
+                )
+
+                showAddDialog = false
+            }
+        )
     }
 
     selectedWord?.let { word ->

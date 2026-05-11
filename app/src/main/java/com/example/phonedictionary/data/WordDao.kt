@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,6 +31,9 @@ interface WordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWord(word: WordEntity)
 
+    @Update
+    suspend fun updateWord(word: WordEntity)
+
     @Query("UPDATE words SET isLearned = 1 WHERE id = :wordId")
     suspend fun markAsLearned(wordId: Long)
 
@@ -38,4 +42,6 @@ interface WordDao {
 
     @Query("DELETE FROM words WHERE id = :wordId")
     suspend fun deleteWord(wordId: Long)
+
+
 }

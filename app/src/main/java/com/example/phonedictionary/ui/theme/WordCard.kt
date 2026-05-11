@@ -23,6 +23,7 @@ fun WordCard(
     isLearnedList: Boolean,
     onClick: () -> Unit,
     onLearnedClick: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
     Card(
@@ -56,6 +57,12 @@ fun WordCard(
                             "Выучил"
                         }
                     )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(onClick = onEditClick) {
+                    Text("Изменить")
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))

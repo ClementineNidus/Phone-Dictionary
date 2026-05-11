@@ -5,8 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonedictionary.data.AppDatabase
 import com.example.phonedictionary.data.WordEntity
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class WordViewModel(application: Application) : AndroidViewModel(application) {
@@ -14,13 +12,9 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getDatabase(application)
     private val dao = db.wordDao()
 
-    fun getActiveWords(languageId: Long) =
-        dao.getActiveWords(languageId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    fun getActiveWords(languageId: Long) = dao.getActiveWords(languageId)
 
-    fun getLearnedWords(languageId: Long) =
-        dao.getLearnedWords(languageId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    fun getLearnedWords(languageId: Long) = dao.getLearnedWords(languageId)
 
     fun addWord(
         languageId: Long,
@@ -45,6 +39,12 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
                     nativeTranscription = nativeTranscription
                 )
             )
+        }
+    }
+
+    fun updateWord(word: WordEntity) {
+        viewModelScope.launch {
+            dao.updateWord(word)
         }
     }
 
